@@ -3,7 +3,7 @@
     <div class="wechat-content">
       <div class="wechat-item" :id="chat.id" v-for="chat in useChatStore.chatList" :key="chat.id" :class="{'wechat-item-right': chat.role === 'own', 'wechat-item-rejected': chat.role === 'own' && chat.rejected, 'wechat-item-notice-box': !showAvatar(chat), 'active': useContextMenuStore.activeChatId === chat.id}" @contextmenu.stop="e => rightClicked(e, chat.id)">
         <div class="wechat-item-avatar" v-if="showAvatar(chat)">
-          <img :src="chat.user.avatar" alt="">
+          <img :src="resolveAvatar(chat)" alt="">
         </div>
         <div>
           <div class="wechat-item-name" v-if="useSystemStore.appearance.showChatName && !['time', 'takeAPat', 'revoke', 'system'].includes(chat.type)">
@@ -17,7 +17,7 @@
             <div class="wechat-item-trans-content">
               <i></i> 
               <div>
-                <span>¥{{ chat.money.toFixed(2) }}</span> 
+                <span>¥{{ (chat.money ?? 0).toFixed(2) }}</span>
                 <span class="font" v-if="chat.received">已被领取</span>
                 <span class="font" v-else-if="!chat.content">转账给{{ chat.role === 'own' ? useUserStore.activeUser.nickname : "你" }}</span>
                 <span class="font" v-else>{{ chat.content }}</span>
@@ -47,7 +47,7 @@
             <div class="wechat-item-trans-content">
               <i></i> 
               <div>
-                <span>¥{{ chat.money.toFixed(2) }}</span> 
+                <span>¥{{ (chat.money ?? 0).toFixed(2) }}</span>
                 <span class="font">已收款</span>
               </div>
             </div>
@@ -138,7 +138,12 @@ useAutoScrollBottom(phoneBodyRef)
 // })
 
 const showAvatar = (chat) => {
-  return !['time', 'takeAPat', 'revoke', 'system'].includes(chat.type) && !(chat.type === 'receive' && chat.receivedChatType === 'redEnvelope') 
+  return !['time', 'takeAPat', 'revoke', 'system'].includes(chat.type) && !(chat.type === 'receive' && chat.receivedChatType === 'redEnvelope')
+}
+
+const resolveAvatar = (chat) => {
+  const storeUser = useUserStore.userList.find(u => u.id === chat.user?.id);
+  return storeUser?.avatar || chat.user?.avatar;
 }
 </script>
 

@@ -1,5 +1,4 @@
 import { defineStore } from "pinia";
-import { otherAvatar } from "@/utils/avatar";
 import { indexedDBStorage } from "@/utils/storage";
 
 export const useUserStore = defineStore("toolUser", {
@@ -30,7 +29,6 @@ export const useUserStore = defineStore("toolUser", {
     addUser() {
       this.userList.push({
         nickname: "微信用户",
-        // avatar: otherAvatar,
         role: "other",
         id: "user-" + Date.now(),
       })

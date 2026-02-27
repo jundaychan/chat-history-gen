@@ -28,6 +28,11 @@
               width: 60,
               height: 60,
             }" :aspectRatio="1" @use="url => user.avatar = url"></ImageEditor>
+            <a-tooltip v-if="index !== 0" title="随机头像">
+              <div class="random-avatar-btn" @click.stop="handleRandomAvatar(user)">
+                <ReloadOutlined :spin="randomAvatarLoading[user.id]" />
+              </div>
+            </a-tooltip>
             <p v-if="index == 0">{{ user.nickname }}</p>
             <a-input v-else size="small" v-model:value="user.nickname" />
             <a-radio class="user-select" :title="`选择${user.nickname}`" :value="user.id" />
@@ -59,13 +64,27 @@
 
 <script setup>
 import { ref, watch } from "vue";
-import { ExclamationCircleOutlined, PlusOutlined, CloseOutlined } from "@ant-design/icons-vue";
+import { ExclamationCircleOutlined, PlusOutlined, CloseOutlined, ReloadOutlined } from "@ant-design/icons-vue";
 import { storeToRefs } from "pinia";
 import { addTypes } from "@/utils/enum";
 import useStore from "@/store";
 const { useUserStore, useChatStore } = useStore();
 import GenerateForm from "./common/GenerateForm.vue";
 import ImageEditor from "@/components/common/ImageEditor.vue";
+
+const randomAvatarLoading = ref({});
+const handleRandomAvatar = async (user) => {
+  randomAvatarLoading.value[user.id] = true;
+  try {
+    const res = await fetch('/api/qqtx?id=10013290&key=jundaychan&num=1');
+    const data = await res.json();
+    if (data.code === 200 && data.data?.length) {
+      user.avatar = data.data[0];
+    }
+  } catch {} finally {
+    randomAvatarLoading.value[user.id] = false;
+  }
+};
 
 const addTypeName = ref('')
 watch(() => [useChatStore.activeType, useUserStore], () => {
@@ -153,6 +172,26 @@ const handleDeleteUser = (id) => {
       align-items: center;
       justify-content: center;
       border-radius: 50%;
+    }
+    .random-avatar-btn {
+      position: absolute;
+      left: 6px;
+      top: -6px;
+      background-color: var(--theme-color, #FD6585);
+      color: #fff;
+      z-index: 999;
+      font-size: 12px;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all .3s;
+      &:hover {
+        transform: scale(1.1);
+      }
     }
   }
   .add-btn {

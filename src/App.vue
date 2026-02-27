@@ -32,9 +32,6 @@
     </a-layout>
   </a-config-provider>
 
-  <a-modal v-model:open="modalOpen" title="注意" :maskClosable="false" @ok="handleModalOk" @cancel="handleModalCancel" cancelText="关闭" okText="我已知晓，关闭">
-    <Instructions />
-  </a-modal>
   <ContextMenu />
 </template>
 
@@ -48,12 +45,13 @@ import WtHeader from "@/components/WtHeader.vue"
 import WtSider from "@/components/WtSider.vue"
 // import WtContent from "@/components/WtContent.vue"
 const WtContent = defineAsyncComponent(() => import('@/components/WtContent.vue'));
-import Instructions from "@/components/common/Instructions.vue"
+
 import ContextMenu from "@/components/common/ContextMenu.vue"
 import IsPhone from "@/components/common/IsPhone.vue"
 import useStore from "@/store";
 const { useSystemStore, useUserStore, useChatStore, useContextMenuStore } = useStore();
-import { ownAvatar, otherAvatar } from "@/utils/avatar";
+
+const defaultOtherAvatar = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#7dd3fc" width="100" height="100"/><circle cx="50" cy="38" r="18" fill="#fff"/><ellipse cx="50" cy="80" rx="30" ry="22" fill="#fff"/></svg>');
 
 const headerStyle = {
   height: '50px',
@@ -67,20 +65,6 @@ const siderStyle = {
   backgroundColor: '#F9F9F9',
 };
 
-const modalOpen = ref(false);
-const showDisclaimerModal = () => {
-  modalOpen.value = true;
-};
-const handleModalOk = e => {
-  useSystemStore.hadDisclaimer = true;
-  modalOpen.value = false;
-};
-const handleModalCancel = e => {
-  modalOpen.value = false;
-};
-setTimeout(() => {
-  !useSystemStore.hadDisclaimer && showDisclaimerModal();
-}, 1500)
 
 const showFork = ref(false);
 onMounted(() => {
@@ -91,17 +75,22 @@ onMounted(() => {
       {
         id: "user-0",
         nickname: "你自己",
-        avatar: ownAvatar,
+        avatar: "/own-avatar.jpg",
         role: "own",
       },
       {
         id: "user-" + Date.now(),
         nickname: "小甜甜",
-        avatar: otherAvatar,
+        avatar: defaultOtherAvatar,
         role: "other",
       }
     ]
     useUserStore.activeUserId = useUserStore.userList[0]['id'];
+  }
+  // 迁移：将旧的base64头像替换为图片文件
+  const ownUser = useUserStore.userList.find(u => u.id === 'user-0');
+  if (ownUser && ownUser.avatar && ownUser.avatar.startsWith('data:image')) {
+    ownUser.avatar = '/own-avatar.jpg';
   }
   if (!useChatStore.chatList.length) {
     useChatStore.chatList = [

@@ -18,6 +18,13 @@ export default defineConfig(({ mode }) => {
       host: "localhost",
       open: true,
       port: 9527,
+      proxy: {
+        '/api/qqtx': {
+          target: 'http://101.35.2.25',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api\/qqtx/, '/api/img/qqtx.php'),
+        },
+      },
     },
     build: {
       chunkSizeWarningLimit: 5000, // 设置你希望的块大小警告限制，单位是字节
